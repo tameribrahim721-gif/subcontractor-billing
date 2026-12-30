@@ -1,0 +1,56 @@
+<odoo>
+    <record id="view_partner_summary_wizard_form" model="ir.ui.view">
+        <field name="name">subcontractor.partner.summary.wizard.form</field>
+        <field name="model">subcontractor.partner.summary.wizard</field>
+        <field name="arch" type="xml">
+            <form string="ملخص موقف المقاول">
+                <group>
+                    <group string="المقاول والمستخلص">
+                        <field name="partner_id"/>
+                        <field name="billing_id" readonly="1"/>
+                        <field name="remaining_amount"/>
+                    </group>
+                    <group string="رصيده في حساب المستحقات">
+                        <field name="previous_balance"/>
+                        <field name="net_payable"/>
+                        <field name="projected_balance" class="fw-bold"/>
+                        <field name="owed_amount" class="fw-bold"/>
+                        <field name="advance_amount" class="fw-bold"/>
+                        <field name="payable_balance"/>
+                        <field name="balance_source"/>
+                    </group>
+                </group>
+                <group>
+                    <group string="إجماليات بنود العقد">
+                        <field name="total_contract_value"/>
+                        <field name="total_executed_value"/>
+                        <field name="total_remaining_value"/>
+                    </group>
+                    <group string="الضمان">
+                        <field name="total_retention_held"/>
+                        <field name="total_retention_due"/>
+                    </group>
+                </group>
+                <notebook>
+                    <page string="بنود العقد">
+                        <field name="line_ids" readonly="1">
+                            <list create="0" edit="0" delete="0">
+                                <field name="contract_item_id"/>
+                                <field name="project_id"/>
+                                <field name="contract_qty" sum="إجمالي كمية العقد"/>
+                                <field name="executed_qty" sum="إجمالي المنفذ"/>
+                                <field name="remaining_qty" sum="إجمالي المتبقي"/>
+                                <field name="contract_value" sum="إجمالي قيمة العقد"/>
+                                <field name="executed_value" sum="إجمالي قيمة المنفذ"/>
+                                <field name="remaining_value" sum="إجمالي قيمة المتبقي"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+                <footer>
+                    <button string="إغلاق" special="cancel" class="oe_highlight"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

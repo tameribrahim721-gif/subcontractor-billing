@@ -1,0 +1,70 @@
+<odoo>
+    <record id = "view_payment_wizard_form" model='ir.ui.view'>
+        <field name = "name">subcontractor.payment.wizard.form</field>
+        <field name = "model">subcontractor.payment.wizard</field>
+        <field name = "arch" type = "xml">
+        
+    <form>
+        <group>
+            <field name = 'billing_id'/>
+            <field name = 'payment_date'/>
+            <field name="payment_type" widget="radio"/>
+        </group>
+        <group>
+            <field name="partner_id"/>
+            <field name="other_billing_ids" widget="many2many_tags" domain="[('partner_id', '=', partner_id), ('state', '=', 'posted'), ('id', '!=', billing_id)]"/>
+        </group>
+        <group>
+            <group string="المستخلصات">
+                <field name="paid_amount" readonly="1" force_save="1"/>
+                <field name="remaining_amount" readonly="1" force_save="1"/>
+                <field name="retention_remaining" readonly="1" force_save="1"/>
+                <field name="retention_due_amount" readonly="1" force_save="1"/>
+            </group>
+            <group string="رصيد حساب المقاول قبل السداد">
+                <field name="account_name" readonly="1" force_save="1"/>
+                <field name="account_balance" readonly="1" force_save="1" class="fw-bold"/>
+                <field name="owed_amount" readonly="1" force_save="1"/>
+                <field name="advance_amount" readonly="1" force_save="1"/>
+                <field name="balance_difference" readonly="1" force_save="1"/>
+            </group>
+        </group>   
+            <group string="مستخلصات قديمة لنفس المقاول لم تُسدد بالكامل">
+                <field name="unpaid_line_ids" nolabel="1">
+                    <list create="0" delete="0" editable="bottom">
+                        <field name="selected"/>
+                        <field name="billing_id"/>
+                        <field name="billing_date"/>
+                        <field name="net_payable"/>
+                        <field name="paid_amount"/>
+                        <field name="remaining_amount" sum="إجمالي المتبقي القديم"/>
+                    </list>
+                </field>
+                <button name="action_add_selected_unpaid" type="object"
+                        string="إضافة المحددة للمستخلصات الإضافية"
+                        class="btn-secondary"/>
+            </group>
+            <group string="تنبيه صرف الضمان قبل الاستحقاق"
+                   invisible="payment_type != 'retention' or not early_retention_warning">
+                <field name="early_retention_warning" readonly="1" force_save="1"/>
+                <field name="confirm_early_retention"/>
+            </group>
+            <notebook>
+                <page string = "بنود القيمة المسددة">
+                    <field name = "line_ids" > 
+                        <list editable="bottom">
+                            <field name = "account_id"/>
+                            <field name = "amount"/>
+                        </list>
+                    </field> 
+                </page>        
+            </notebook>
+        <footer>
+            <button name="action_confirm_payment" string="تأكيد السداد"
+                    type="object" class="oe_highlight"/>
+            <button string="إلغاء" special="cancel" class="btn-secondary"/>
+        </footer>
+    </form>
+        </field>
+    </record>
+</odoo>

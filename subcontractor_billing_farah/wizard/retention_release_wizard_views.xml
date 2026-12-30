@@ -1,0 +1,25 @@
+<odoo>
+    <record id="view_retention_release_wizard_form" model="ir.ui.view">
+        <field name="name">subcontractor.retention.release.wizard.form</field>
+        <field name="model">subcontractor.retention.release.wizard</field>
+        <field name="arch" type="xml">
+            <form string="طلب فك ضمان">
+                <group>
+                    <field name="billing_id" readonly="1"/>
+                    <field name="partner_id"/>
+                    <field name="retention_remaining"/>
+                    <field name="billing_date"/>
+                    <field name="retention_months"/>
+                    <field name="retention_due_date"/>
+                    <field name="early_warning" invisible="not early_warning"/>
+                    <field name="amount"/>
+                </group>
+                <footer>
+                    <button name="action_confirm_request" string="إرسال طلب الفك للاعتماد"
+                            type="object" class="oe_highlight"/>
+                    <button string="إلغاء" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

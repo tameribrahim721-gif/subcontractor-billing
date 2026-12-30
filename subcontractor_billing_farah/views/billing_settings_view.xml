@@ -1,0 +1,78 @@
+<odoo>
+    <record id="view_subcontractor_billing_settings_form" model="ir.ui.view">
+        <field name="name">subcontractor.billing.settings.form</field>
+        <field name="model">subcontractor.billing.settings</field>
+        <field name="arch" type="xml">
+            <form string="إعدادات المستخلصات">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>إعدادات مستخلصات مقاولي الباطن</h1>
+                    </div>
+                    <group>
+                        <group string="الشركة">
+                            <field name="company_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="الحسابات">
+                        <group>
+                            <field name="payable_account_id" string="الحساب الرئيسي لمستحقات مقاولي الباطن"/>
+                            <field name="retention_account_id"/>
+                        </group>
+                        <group>
+                            <field name="vat_account_id"/>
+                            <field name="journal_id"/>
+                        </group>
+                    </group>
+                    <group string="القيم الافتراضية">
+                        <group>
+                            <field name="default_retention_rate"/>
+                            <field name="default_retention_months"/>
+                        </group>
+                        <group>
+                            <field name="default_vat_rate"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="تعيين الأدوار" name="role_assignment"
+                              groups="subcontractor_billing_farah.group_billing_finance">
+                            <div class="alert alert-info" role="alert">
+                                اختر حسابات المستخدمين/الموظفين لكل دور. الحفظ هنا يحدّث مجموعات الصلاحيات الفعلية مباشرة، وتغيير اسم الدور يغيّر الاسم الظاهر فقط دون كسر الكود. المهندس يرث صلاحية المعد، والمدير المالي يرث صلاحيتي المهندس والمعد.
+                            </div>
+                            <group string="معد مستخلصات">
+                                <field name="preparer_role_name"/>
+                                <field name="preparer_user_ids" widget="many2many_tags"/>
+                            </group>
+                            <group string="مهندس مراجع">
+                                <field name="engineer_role_name"/>
+                                <field name="engineer_user_ids" widget="many2many_tags"/>
+                            </group>
+                            <group string="مدير مالي / محاسب">
+                                <field name="finance_role_name"/>
+                                <field name="finance_user_ids" widget="many2many_tags"/>
+                            </group>
+                            <group string="اعتماد فك الضمان">
+                                <field name="retention_approver_role_name"/>
+                                <field name="retention_approver_user_ids" widget="many2many_tags"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_subcontractor_billing_settings" model="ir.actions.server">
+        <field name="name">إعدادات المستخلصات</field>
+        <field name="model_id" ref="model_subcontractor_billing_settings"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_settings()</field>
+    </record>
+
+    <menuitem id="menu_subcontractor_settings"
+              name="الإعدادات"
+              parent="menu_subcontractor_root"
+              action="action_subcontractor_billing_settings"
+              groups="group_billing_finance"
+              sequence="90"/>
+</odoo>

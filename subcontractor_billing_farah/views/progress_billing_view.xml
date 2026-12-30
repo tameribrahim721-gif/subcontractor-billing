@@ -1,0 +1,363 @@
+<odoo>
+    <!-- ===== List ===== -->
+    <record id="view_subcontractor_billing_list" model="ir.ui.view">
+        <field name="name">subcontractor.billing.list</field>
+        <field name="model">subcontractor.billing</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="billing_date"/>
+                <field name="previous_executed" sum="إجمالي السابق"/>
+                <field name="current_executed" sum="إجمالي الفترة"/>
+                <field name="total_executed" sum="الإجمالي التراكمي"/>
+                <field name="vat_amount" sum="إجمالي الضريبة" optional="hide"/>
+                <field name="retention_amount" sum="إجمالي الضمان" optional="hide"/>
+                <field name="net_payable" sum="إجمالي الصافي"/>
+                <field name="paid_amount" sum="إجمالي المدفوع" optional="hide"/>
+                <field name="remaining_amount" sum="إجمالي المتبقي"/>
+                <field name="retention_remaining" sum="متبقي الضمان المحجوز"/>
+                <field name="retention_state" optional="hide" widget="badge"/>
+                <field name="payment_state" optional="hide"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ===== Search / filters / group by ===== -->
+    <record id="view_subcontractor_billing_search" model="ir.ui.view">
+        <field name="name">subcontractor.billing.search</field>
+        <field name="model">subcontractor.billing</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="tax_invoice_number"/>
+                <filter name="draft" string="مسودة" domain="[('state', '=', 'draft')]"/>
+                <filter name="engineer" string="مراجعة هندسية" domain="[('state', '=', 'engineer')]"/>
+                <filter name="awaiting_invoice" string="بانتظار الفاتورة الضريبية"
+                        domain="[('awaiting_tax_invoice', '=', True)]"/>
+                <filter name="approved" string="معتمد ماليًا" domain="[('state', '=', 'approved')]"/>
+                <filter name="posted" string="مرحل / منتهي" domain="[('state', '=', 'posted')]"/>
+                <separator/>
+                <filter name="unpaid" string="غير مدفوع"
+                        domain="[('state', '=', 'posted'), ('remaining_amount', '&gt;', 0), ('paid_amount', '=', 0)]"/>
+                <filter name="partial" string="مدفوع جزئيًا"
+                        domain="[('payment_state', '=', 'partial')]"/>
+                <filter name="paid" string="مدفوع بالكامل"
+                        domain="[('payment_state', '=', 'paid')]"/>
+                <filter name="retention_remaining" string="له ضمان متبقي"
+                        domain="[('retention_remaining', '&gt;', 0)]"/>
+                <separator/>
+                <filter name="group_partner" string="بالمقاول / المورد"
+                        context="{'group_by': 'partner_id'}"/>
+                <filter name="group_state" string="بالحالة"
+                        context="{'group_by': 'state'}"/>
+                <filter name="group_payment_state" string="بحالة السداد"
+                        context="{'group_by': 'payment_state'}"/>
+                <filter name="group_month" string="بالشهر"
+                        context="{'group_by': 'billing_date:month'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ===== Pivot: by partner / state ===== -->
+    <record id="view_subcontractor_billing_pivot" model="ir.ui.view">
+        <field name="name">subcontractor.billing.pivot</field>
+        <field name="model">subcontractor.billing</field>
+        <field name="arch" type="xml">
+            <pivot string="تحليل المستخلصات">
+                <field name="partner_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="current_executed" type="measure"/>
+                <field name="vat_amount" type="measure"/>
+                <field name="retention_amount" type="measure"/>
+                <field name="net_payable" type="measure"/>
+                <field name="paid_amount" type="measure"/>
+                <field name="remaining_amount" type="measure"/>
+                <field name="retention_remaining" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- ===== Graph ===== -->
+    <record id="view_subcontractor_billing_graph" model="ir.ui.view">
+        <field name="name">subcontractor.billing.graph</field>
+        <field name="model">subcontractor.billing</field>
+        <field name="arch" type="xml">
+            <graph string="المستخلصات بالحالة" type="bar">
+                <field name="state"/>
+                <field name="net_payable" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ===== Line pivot: by project / partner ===== -->
+    <record id="view_subcontractor_billing_line_pivot" model="ir.ui.view">
+        <field name="name">subcontractor.billing.line.pivot</field>
+        <field name="model">subcontractor.billing.line</field>
+        <field name="arch" type="xml">
+            <pivot string="تحليل بنود الأعمال بالمشروع">
+                <field name="project_id" type="row"/>
+                <field name="partner_id" type="row"/>
+                <field name="billing_state" type="col"/>
+                <field name="executed_amount" type="measure"/>
+                <field name="period_qty" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_subcontractor_billing_line_graph" model="ir.ui.view">
+        <field name="name">subcontractor.billing.line.graph</field>
+        <field name="model">subcontractor.billing.line</field>
+        <field name="arch" type="xml">
+            <graph string="قيمة الأعمال بالمشروع" type="bar">
+                <field name="project_id"/>
+                <field name="executed_amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_subcontractor_billing_line_search" model="ir.ui.view">
+        <field name="name">subcontractor.billing.line.search</field>
+        <field name="model">subcontractor.billing.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="work_description"/>
+                <field name="project_id"/>
+                <field name="partner_id"/>
+                <filter name="posted" string="مرحل فقط" domain="[('billing_state', '=', 'posted')]"/>
+                <separator/>
+                <filter name="group_project" string="بالمشروع" context="{'group_by': 'project_id'}"/>
+                <filter name="group_partner" string="بالمقاول" context="{'group_by': 'partner_id'}"/>
+                <filter name="group_state" string="بالحالة" context="{'group_by': 'billing_state'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="view_subcontractor_billing_line_list" model="ir.ui.view">
+        <field name="name">subcontractor.billing.line.list</field>
+        <field name="model">subcontractor.billing.line</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="billing_id"/>
+                <field name="partner_id"/>
+                <field name="project_id"/>
+                <field name="work_description"/>
+                <field name="contract_qty"/>
+                <field name="unit_price"/>
+                <field name="period_qty" sum="إجمالي كمية الفترة"/>
+                <field name="executed_amount" sum="إجمالي قيمة الفترة"/>
+                <field name="billing_state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ===== Actions & menus ===== -->
+    <record id="action_subcontractor_billing" model="ir.actions.act_window">
+        <field name="name">مستخلصات مقاولي الباطن</field>
+        <field name="res_model">subcontractor.billing</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="search_view_id" ref="view_subcontractor_billing_search"/>
+        <field name="context">{'search_default_group_partner': 0}</field>
+    </record>
+    <record id="action_subcontractor_billing_analysis" model="ir.actions.act_window">
+        <field name="name">تحليل المستخلصات بالمقاول والحالة</field>
+        <field name="res_model">subcontractor.billing</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_subcontractor_billing_search"/>
+    </record>
+    <record id="action_subcontractor_billing_by_project" model="ir.actions.act_window">
+        <field name="name">تحليل الأعمال بالمشروع والمقاول</field>
+        <field name="res_model">subcontractor.billing.line</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_subcontractor_billing_line_search"/>
+    </record>
+    <record id="action_subcontractor_billing_retention" model="ir.actions.act_window">
+        <field name="name">الضمانات المتبقية</field>
+        <field name="res_model">subcontractor.billing</field>
+        <field name="view_mode">list,pivot,form</field>
+        <field name="domain">[('retention_remaining', '&gt;', 0)]</field>
+        <field name="search_view_id" ref="view_subcontractor_billing_search"/>
+        <field name="context">{'search_default_group_partner': 1}</field>
+    </record>
+
+    <menuitem id="menu_subcontractor_root" name="إدارة مستخلصات مقاولي الباطن"
+              groups="subcontractor_billing_farah.group_billing_preparer,subcontractor_billing_farah.group_retention_release_approver"/>
+    <menuitem id="menu_subcontractor_billing" name="المستخلصات"
+              parent="menu_subcontractor_root" action="action_subcontractor_billing"
+              groups="subcontractor_billing_farah.group_billing_preparer,subcontractor_billing_farah.group_retention_release_approver"/>
+    <!-- فرض مجموعات القائمة عند الترقية حتى تظهر لمعتمد فك الضمان وحده -->
+    <record id="menu_subcontractor_root" model="ir.ui.menu">
+        <field name="name">إدارة مستخلصات مقاولي الباطن</field>
+        <field name="groups_id" eval="[(6, 0, [ref('group_billing_preparer'), ref('group_retention_release_approver')])]"/>
+    </record>
+    <record id="menu_subcontractor_billing" model="ir.ui.menu">
+        <field name="groups_id" eval="[(6, 0, [ref('group_billing_preparer'), ref('group_retention_release_approver')])]"/>
+    </record>
+    <menuitem id="menu_subcontractor_reports" name="التقارير والتحليلات"
+              parent="menu_subcontractor_root"
+              groups="subcontractor_billing_farah.group_billing_preparer"/>
+    <menuitem id="menu_subcontractor_analysis" name="بالمقاول والحالة"
+              parent="menu_subcontractor_reports" action="action_subcontractor_billing_analysis"/>
+    <menuitem id="menu_subcontractor_by_project" name="بالمشروع"
+              parent="menu_subcontractor_reports" action="action_subcontractor_billing_by_project"/>
+    <menuitem id="menu_subcontractor_retention" name="الضمانات المتبقية"
+              parent="menu_subcontractor_reports" action="action_subcontractor_billing_retention"/>
+
+    <!-- ===== Form: header totals always visible, tabs below ===== -->
+    <record id="view_subcontractor_billing_form" model="ir.ui.view">
+        <field name="name">subcontractor.billing.form.farah</field>
+        <field name="model">subcontractor.billing</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_send_engineer" string="إرسال إلى الإدارة الهندسية" type="object"
+                            class="oe_highlight" invisible="state != 'draft'"
+                            groups="subcontractor_billing_farah.group_billing_preparer"/>
+                    <button name="action_send_approved" string="اعتماد مالي" type="object"
+                            class="oe_highlight" invisible="state != 'engineer'"
+                            groups="subcontractor_billing_farah.group_billing_engineer"/>
+                    <button name="action_post_billing" string="ترحيل القيد المحاسبي" type="object"
+                            class="oe_highlight" invisible="state != 'approved'"
+                            groups="subcontractor_billing_farah.group_billing_finance"/>
+                    <button name="action_reset_draft" string="إرجاع للمسودة" type="object"
+                            invisible="state not in ('engineer','approved')"
+                            groups="subcontractor_billing_farah.group_billing_engineer"/>
+                    <button name="action_open_payment_wizard" string="سداد / صرف ضمان" type="object"
+                            invisible="state != 'posted'"
+                            groups="subcontractor_billing_farah.group_billing_finance"/>
+                    <button name="action_open_retention_release_wizard" string="طلب فك ضمان" type="object"
+                            invisible="state != 'posted' or retention_release_request_amount &gt; 0 or retention_remaining &lt;= 0"
+                            groups="subcontractor_billing_farah.group_billing_finance"/>
+                    <button name="action_approve_retention_release" string="اعتماد فك الضمان" type="object"
+                            class="oe_highlight"
+                            invisible="retention_release_request_amount &lt;= 0"
+                            groups="subcontractor_billing_farah.group_retention_release_approver"/>
+                    <button name="action_reject_retention_release" string="رفض طلب فك الضمان" type="object"
+                            invisible="retention_release_request_amount &lt;= 0"
+                            groups="subcontractor_billing_farah.group_retention_release_approver,subcontractor_billing_farah.group_billing_finance"/>
+                    <button name="action_open_partner_summary" string="ملخص موقف المقاول" type="object"
+                            groups="subcontractor_billing_farah.group_billing_preparer"/>
+                    <button name="action_open_partner_statement" string="كشف حساب المقاول" type="object"
+                            groups="subcontractor_billing_farah.group_billing_preparer"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,engineer,approved,posted"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="state != 'draft'"/></h1>
+                    </div>
+                    <group>
+                        <group string="بيانات المستخلص">
+                            <field name="partner_id" readonly="state != 'draft'"/>
+                            <field name="billing_date" readonly="state != 'draft'"/>
+                            <field name="company_id" readonly="state != 'draft'"
+                                   groups="base.group_multi_company"/>
+                            <field name="awaiting_tax_invoice" invisible="1"/>
+                        </group>
+                        <group string="قيمة الأعمال">
+                            <field name="previous_executed" readonly="1"/>
+                            <field name="current_executed" readonly="1"/>
+                            <field name="total_executed" readonly="1"/>
+                            <field name="remaining_contract_value" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="الصافي المستحق">
+                            <field name="vat_amount" readonly="1"/>
+                            <field name="retention_amount" readonly="1"/>
+                            <field name="net_payable" readonly="1" class="fw-bold"/>
+                        </group>
+                        <group string="السداد والضمان">
+                            <field name="paid_amount" readonly="1"/>
+                            <field name="remaining_amount" readonly="1"/>
+                            <field name="retention_state" readonly="1" widget="badge"/>
+                            <field name="retention_remaining" readonly="1"/>
+                            <field name="retention_released" readonly="1"/>
+                            <field name="retention_due_amount" readonly="1"/>
+                            <field name="retention_paid" readonly="1"/>
+                            <field name="payment_state" readonly="1" widget="badge"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="بنود العمل" name="work_lines">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="contract_item_id" optional="show"
+                                           domain="[('partner_id', '=', parent.partner_id), ('company_id', '=', parent.company_id)]"/>
+                                    <field name="work_description"/>
+                                    <field name="project_id"/>
+                                    <field name="expense_account_id" required="1"/>
+                                    <field name="contract_qty"/>
+                                    <field name="unit_price"/>
+                                    <field name="previous_qty" readonly="1" optional="show"/>
+                                    <field name="period_qty" sum="إجمالي كمية الفترة"/>
+                                    <field name="cumulative_qty" readonly="1" optional="hide"/>
+                                    <field name="remaining_qty" readonly="1" optional="show"/>
+                                    <field name="executed_amount" readonly="1" sum="إجمالي قيمة الفترة"/>
+                                    <field name="company_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <group string="الخصومات">
+                                <group>
+                                    <field name="retention_rate" readonly="state != 'draft'"/>
+                                    <field name="retention_months" readonly="state != 'draft'"/>
+                                    <field name="retention_due_date" readonly="1"/>
+                                </group>
+                                <group string="فك الضمان">
+                                    <field name="retention_release_request_amount" readonly="1"/>
+                                    <field name="retention_release_requested_by" readonly="1"/>
+                                    <field name="retention_release_request_date" readonly="1"/>
+                                    <field name="retention_release_approved_by" readonly="1"/>
+                                    <field name="retention_release_approved_date" readonly="1"/>
+                                    <field name="retention_early_confirmed_by" readonly="1"/>
+                                    <field name="retention_early_confirmed_date" readonly="1"/>
+                                    <field name="retention_early_confirmation_note" readonly="1"/>
+                                    <field name="retention_release_move_ids" readonly="1"
+                                           widget="many2many_tags"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="بيانات الفاتورة" name="tax_invoice">
+                            <group>
+                                <group string="الفاتورة الضريبية للمقاول">
+                                    <field name="tax_invoice_number" readonly="state == 'posted'"/>
+                                    <field name="tax_invoice_date" readonly="state == 'posted'"/>
+                                </group>
+                                <group string="الضريبة">
+                                    <field name="vat_rate" readonly="state == 'posted'"/>
+                                    <field name="vat_account_id" readonly="state == 'posted'"/>
+                                    <field name="vat_amount" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="الإعدادات المحاسبية" name="accounting_settings"
+                              groups="subcontractor_billing_farah.group_billing_finance">
+                            <group>
+                                <group>
+                                    <field name="payable_account_id" readonly="1"/>
+                                    <field name="retention_account_id" readonly="state != 'draft'"/>
+                                </group>
+                                <group>
+                                    <field name="journal_id" readonly="state != 'draft'"/>
+                                    <field name="move_id" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_move_form_inherit_subcontractor" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.subcontractor</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='ref']" position="after">
+                <field name="subcontractor_billing_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

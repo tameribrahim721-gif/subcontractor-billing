@@ -1,0 +1,50 @@
+<odoo>
+    <record id="view_partner_statement_wizard_form" model="ir.ui.view">
+        <field name="name">subcontractor.partner.statement.wizard.form</field>
+        <field name="model">subcontractor.partner.statement.wizard</field>
+        <field name="arch" type="xml">
+            <form string="كشف حساب المقاول">
+                <group>
+                    <group string="المقاول والحساب">
+                        <field name="partner_id" readonly="1"/>
+                        <field name="account_id"/>
+                        <field name="company_id" readonly="1"
+                               groups="base.group_multi_company"/>
+                    </group>
+                    <group string="الفترة">
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                </group>
+                <group>
+                    <group string="الأرصدة (الدائن موجب = مستحق للمقاول)">
+                        <field name="opening_balance"/>
+                        <field name="closing_balance" class="fw-bold"/>
+                    </group>
+                    <group string="إجماليات الفترة">
+                        <field name="total_debit"/>
+                        <field name="total_credit"/>
+                    </group>
+                </group>
+                <field name="line_ids" readonly="1">
+                    <list create="0" edit="0" delete="0">
+                        <field name="sequence"/>
+                        <field name="date"/>
+                        <field name="move_name"/>
+                        <field name="description"/>
+                        <field name="debit" sum="إجمالي المدين"/>
+                        <field name="credit" sum="إجمالي الدائن"/>
+                        <field name="running_balance"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_refresh_statement" type="object"
+                            string="تحديث الكشف" class="btn-secondary"/>
+                    <button name="action_print_statement" type="object"
+                            string="طباعة PDF للمطابقة" class="oe_highlight"/>
+                    <button string="إغلاق" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

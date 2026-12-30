@@ -1,0 +1,52 @@
+<odoo>
+    <!-- Show the commercial register (standard company_registry field)
+         right under the VAT number, labelled in Arabic, so it is filled
+         when the contractor is created, including from a contract item.
+         The standard field only lives in the Sales & Purchase tab, so
+         add it again under VAT and force it visible for both Individual
+         and Company; high priority applies this after other extensions. -->
+    <record id="view_partner_form_inherit_subcontractor_cr"
+            model="ir.ui.view">
+        <field name="name">res.partner.form.inherit.subcontractor.cr</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="priority" eval="99"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group/field[@name='vat']" position="after">
+                <field name="company_registry"
+                       string="رقم السجل التجاري"
+                       placeholder="10 أرقام"
+                       invisible="False"/>
+            </xpath>
+            <xpath expr="//page[@name='sales_purchases']//field[@name='company_registry']"
+                   position="attributes">
+                <attribute name="string">رقم السجل التجاري</attribute>
+                <attribute name="placeholder">10 أرقام</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_form_inherit_subcontractor" model="ir.ui.view">
+        <field name="name">res.partner.form.inherit.subcontractor</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="account.view_partner_property_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='property_account_payable_id']"
+                   position="after">
+                <field name="subcontractor_payable_account_id"/>
+                <button name="action_create_subcontractor_payable_account"
+                        type="object"
+                        string="إنشاء حساب مستحقات المقاول"
+                        class="btn-secondary"
+                        invisible="subcontractor_payable_account_id"
+                        help="ينشئ حسابًا خاصًا بهذا المقاول في شجرة الحسابات تحت الحساب الرئيسي لمستحقات مقاولي الباطن، من غير انتظار أول مستخلص."/>
+                <button name="action_open_subcontractor_statement"
+                        type="object"
+                        string="كشف حساب المقاول"
+                        class="btn-secondary"
+                        invisible="not subcontractor_payable_account_id"
+                        help="كشف حساب المقاول من حسابه الخاص في شجرة الحسابات، شاشة وPDF للمطابقة."/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,90 @@
+<odoo>
+    <record id="view_subcontractor_contract_item_list" model="ir.ui.view">
+        <field name="name">subcontractor.contract.item.list</field>
+        <field name="model">subcontractor.contract.item</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="project_id"/>
+                <field name="uom_name"/>
+                <field name="contract_qty" sum="إجمالي كمية العقد"/>
+                <field name="unit_price"/>
+                <field name="contract_value" sum="إجمالي قيمة العقد"/>
+                <field name="executed_qty" sum="إجمالي المنفذ"/>
+                <field name="remaining_qty" sum="إجمالي المتبقي"/>
+                <field name="expense_account_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_subcontractor_contract_item_form" model="ir.ui.view">
+        <field name="name">subcontractor.contract.item.form</field>
+        <field name="model">subcontractor.contract.item</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="بيانات البند">
+                            <field name="partner_id"/>
+                            <field name="project_id"/>
+                            <field name="uom_name"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="الكمية والسعر">
+                            <field name="contract_qty"/>
+                            <field name="unit_price"/>
+                            <field name="contract_value" readonly="1"/>
+                            <field name="expense_account_id"/>
+                        </group>
+                    </group>
+                    <group string="موقف التنفيذ (من المستخلصات المرحلة)">
+                        <group>
+                            <field name="executed_qty" readonly="1"/>
+                            <field name="remaining_qty" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="executed_value" readonly="1"/>
+                            <field name="remaining_value" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_subcontractor_contract_item_search" model="ir.ui.view">
+        <field name="name">subcontractor.contract.item.search</field>
+        <field name="model">subcontractor.contract.item</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="project_id"/>
+                <separator/>
+                <filter name="group_partner" string="بالمقاول"
+                        context="{'group_by': 'partner_id'}"/>
+                <filter name="group_project" string="بالمشروع"
+                        context="{'group_by': 'project_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_subcontractor_contract_item" model="ir.actions.act_window">
+        <field name="name">بنود العقد</field>
+        <field name="res_model">subcontractor.contract.item</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_subcontractor_contract_item_search"/>
+    </record>
+
+    <menuitem id="menu_subcontractor_contract_items" name="بنود العقد"
+              parent="menu_subcontractor_root"
+              action="action_subcontractor_contract_item"
+              groups="subcontractor_billing_farah.group_billing_preparer"
+              sequence="10"/>
+</odoo>

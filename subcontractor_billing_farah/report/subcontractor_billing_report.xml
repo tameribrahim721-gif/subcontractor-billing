@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?> <!-- تعريف إصدار ملف XML ودعم الحروف العربية UTF-8 -->
+<odoo> <!-- الوسم الرئيسي الذي يحتوي على كل سجلات أودو داخل الملف -->
+    <record id="action_report_subcontractor_billing" model="ir.actions.report"> <!-- تسجيل أمر طباعة جديد في جدول أوامر التقارير داخل أودو -->
+        <field name="name">مستخلص مقاول باطن رسمي</field> <!-- الاسم الذي يظهر للمستخدم داخل قائمة Print -->
+        <field name="model">subcontractor.billing</field> <!-- اسم جدول المستخلصات الذي يسحب منه التقرير البيانات -->
+        <field name="report_type">qweb-pdf</field> <!-- تحويل قالب QWeb إلى ملف PDF رسمي جاهز للطباعة -->
+        <field name="report_name">subcontractor_billing_farah.report_subcontractor_billing_document</field> <!-- عنوان القالب التصميمي بصيغة: اسم_الموديول.معرّف_القالب -->
+        <field name="report_file">subcontractor_billing_farah.report_subcontractor_billing_document</field> <!-- اسم ملف القالب المرجعي المرتبط بنفس المعرّف -->
+        <field name="print_report_name">'مستخلص - %s' % (object.name or '')</field> <!-- تسمية ملف PDF عند التحميل برقم المستخلص أو نص فاضي لو غير مسمى -->
+        <field name="binding_model_id" ref="model_subcontractor_billing"/> <!-- ربط أمر الطباعة بشاشة المستخلص ليظهر تلقائياً في زر Print -->
+        <field name="binding_type">report</field> <!-- تحديد نوع الربط كتقرير طباعة وليس إجراءً برمجياً عادياً -->
+    </record> <!-- إغلاق سجل أمر الطباعة -->
+    <record id="action_report_subcontractor_billing_summary" model="ir.actions.report">
+        <field name="name">ملخص مستخلصات مقاولي الباطن</field>
+        <field name="model">subcontractor.billing</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">subcontractor_billing_farah.report_subcontractor_billing_summary_document</field>
+        <field name="report_file">subcontractor_billing_farah.report_subcontractor_billing_summary_document</field>
+        <field name="print_report_name">'ملخص مستخلصات مقاولين'</field>
+        <field name="binding_model_id" ref="model_subcontractor_billing"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_subcontractor_partner_statement" model="ir.actions.report">
+        <field name="name">كشف حساب مقاول باطن للمطابقة</field>
+        <field name="model">subcontractor.partner.statement.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">subcontractor_billing_farah.report_subcontractor_partner_statement_document</field>
+        <field name="report_file">subcontractor_billing_farah.report_subcontractor_partner_statement_document</field>
+        <field name="print_report_name">'كشف حساب - %s' % (object.partner_id.name or '')</field>
+    </record>
+</odoo> <!-- إغلاق وسم أودو الرئيسي -->
